@@ -1,0 +1,90 @@
+{
+  "train_r2": 0.44,
+  "test_r2": 0.448,
+  "train_mse": 0.373,
+  "test_mse": 0.339,
+  "samples": 1014,
+  "features": [
+    "Age",
+    "SystolicBP",
+    "DiastolicBP",
+    "BS",
+    "BodyTemp",
+    "HeartRate"
+  ],
+  "coefficients": [
+    {
+      "feature": "BodyTemp",
+      "coefficient": 0.1629
+    },
+    {
+      "feature": "BS",
+      "coefficient": 0.1161
+    },
+    {
+      "feature": "HeartRate",
+      "coefficient": 0.0114
+    },
+    {
+      "feature": "SystolicBP",
+      "coefficient": 0.0101
+    },
+    {
+      "feature": "DiastolicBP",
+      "coefficient": 0.0021
+    },
+    {
+      "feature": "Age",
+      "coefficient": 0.0002
+    }
+  ],
+  "risk_distribution": [
+    {
+      "level": "Low Risk",
+      "count": 406,
+      "percentage": 40.0
+    },
+    {
+      "level": "Mid Risk",
+      "count": 336,
+      "percentage": 33.1
+    },
+    {
+      "level": "High Risk",
+      "count": 272,
+      "percentage": 26.8
+    }
+  ],
+  "feature_ranges": {
+    "Age": {
+      "min": 10.0,
+      "max": 70.0,
+      "mean": 29.87
+    },
+    "SystolicBP": {
+      "min": 70.0,
+      "max": 160.0,
+      "mean": 113.2
+    },
+    "DiastolicBP": {
+      "min": 49.0,
+      "max": 100.0,
+      "mean": 76.46
+    },
+    "BS": {
+      "min": 6.0,
+      "max": 19.0,
+      "mean": 8.73
+    },
+    "BodyTemp": {
+      "min": 98.0,
+      "max": 103.0,
+      "mean": 98.67
+    },
+    "HeartRate": {
+      "min": 7.0,
+      "max": 90.0,
+      "mean": 74.3
+    }
+  }
+}

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maternal Health Risk Predictor | ML Healthcare Analytics</title>
+  <meta name="description" content="AI-powered maternal health risk assessment using Linear Regression on IoT healthcare monitoring data.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="bg-orbs">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 21s-6-4.35-6-10a4 4 0 0 1 8 0c0 5.65-6 10-6 10Z"/>
+          <path d="M12 11v4M10 13h4"/>
+        </svg>
+      </span>
+      <span>MaternalRisk<span class="brand-accent">AI</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="#predict">Predict</a>
+      <a href="#insights">Insights</a>
+      <a href="#about">About</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">Data Science &amp; Machine Learning</div>
+      <h1>Predicting Maternal Health Risk with AI</h1>
+      <p class="hero-subtitle">
+        A predictive healthcare analytics system built with Linear Regression
+        to assess maternal risk from vital signs — supporting early intervention
+        through IoT-based monitoring.
+      </p>
+      <div class="hero-actions">
+        <a href="#predict" class="btn btn-primary">Try the Predictor</a>
+        <a href="#insights" class="btn btn-ghost">View Model Insights</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <span class="stat-value">{{ metrics.samples }}</span>
+          <span class="stat-label">Patient Records</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-value">{{ (metrics.test_r2 * 100) | round | int }}%</span>
+          <span class="stat-label">Test R² Score</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-value">6</span>
+          <span class="stat-label">Health Parameters</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="visual-card">
+        <div class="visual-header">
+          <span class="pulse-dot"></span>
+          Live Risk Monitor
+        </div>
+        <div class="visual-gauge">
+          <svg viewBox="0 0 200 120" class="gauge-svg">
+            <path d="M 30 100 A 70 70 0 0 1 170 100" fill="none" stroke="#e8edf2" stroke-width="12" stroke-linecap="round"/>
+            <path id="demoGaugeArc" d="M 30 100 A 70 70 0 0 1 170 100" fill="none" stroke="url(#gaugeGradient)" stroke-width="12" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="110"/>
+            <defs>
+              <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#10b981"/>
+                <stop offset="50%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#ef4444"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="gauge-label">
+            <span class="gauge-score" id="demoScore">2.04</span>
+            <span class="gauge-text" id="demoLabel">Mid Risk</span>
+          </div>
+        </div>
+        <div class="visual-metrics">
+          <div><span>BP</span><strong>130/85</strong></div>
+          <div><span>BS</span><strong>7.5</strong></div>
+          <div><span>HR</span><strong>80 bpm</strong></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="predict" class="section predict-section">
+      <div class="section-header">
+        <span class="section-tag">Risk Assessment</span>
+        <h2>Enter Patient Vitals</h2>
+        <p>Adjust the sliders or type values to predict maternal health risk in real time.</p>
+      </div>
+
+      <div class="predict-grid">
+        <form id="predictForm" class="predict-form card">
+          <div class="form-grid">
+            {% set ranges = metrics.feature_ranges %}
+            <div class="input-group">
+              <label for="age">
+                <span>Age</span>
+                <span class="input-value" id="ageValue">28</span>
+              </label>
+              <input type="range" id="age" name="age" min="{{ ranges.Age.min | int }}" max="{{ ranges.Age.max | int }}" value="28">
+              <div class="range-labels"><span>{{ ranges.Age.min | int }}</span><span>{{ ranges.Age.max | int }} yrs</span></div>
+            </div>
+
+            <div class="input-group">
+              <label for="systolic_bp">
+                <span>Systolic BP</span>
+                <span class="input-value" id="systolic_bpValue">130</span>
+              </label>
+              <input type="range" id="systolic_bp" name="systolic_bp" min="{{ ranges.SystolicBP.min | int }}" max="{{ ranges.SystolicBP.max | int }}" value="130">
+              <div class="range-labels"><span>{{ ranges.SystolicBP.min | int }}</span><span>{{ ranges.SystolicBP.max | int }} mmHg</span></div>
+            </div>
+
+            <div class="input-group">
+              <label for="diastolic_bp">
+                <span>Diastolic BP</span>
+                <span class="input-value" id="diastolic_bpValue">85</span>
+              </label>
+              <input type="range" id="diastolic_bp" name="diastolic_bp" min="{{ ranges.DiastolicBP.min | int }}" max="{{ ranges.DiastolicBP.max | int }}" value="85">
+              <div class="range-labels"><span>{{ ranges.DiastolicBP.min | int }}</span><span>{{ ranges.DiastolicBP.max | int }} mmHg</span></div>
+            </div>
+
+            <div class="input-group">
+              <label for="blood_sugar">
+                <span>Blood Sugar (BS)</span>
+                <span class="input-value" id="blood_sugarValue">7.5</span>
+              </label>
+              <input type="range" id="blood_sugar" name="blood_sugar" min="{{ ranges.BS.min }}" max="{{ ranges.BS.max }}" step="0.1" value="7.5">
+              <div class="range-labels"><span>{{ ranges.BS.min }}</span><span>{{ ranges.BS.max }} mmol/L</span></div>
+            </div>
+
+            <div class="input-group">
+              <label for="body_temp">
+                <span>Body Temperature</span>
+                <span class="input-value" id="body_tempValue">98.6</span>
+              </label>
+              <input type="range" id="body_temp" name="body_temp" min="{{ ranges.BodyTemp.min }}" max="{{ ranges.BodyTemp.max }}" step="0.1" value="98.6">
+              <div class="range-labels"><span>{{ ranges.BodyTemp.min }}°F</span><span>{{ ranges.BodyTemp.max }}°F</span></div>
+            </div>
+
+            <div class="input-group">
+              <label for="heart_rate">
+                <span>Heart Rate</span>
+                <span class="input-value" id="heart_rateValue">80</span>
+              </label>
+              <input type="range" id="heart_rate" name="heart_rate" min="{{ ranges.HeartRate.min | int }}" max="{{ ranges.HeartRate.max | int }}" value="80">
+              <div class="range-labels"><span>{{ ranges.HeartRate.min | int }}</span><span>{{ ranges.HeartRate.max | int }} bpm</span></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+            Analyze Risk Level
+          </button>
+        </form>
+
+        <div class="result-panel card" id="resultPanel">
+          <div class="result-placeholder" id="resultPlaceholder">
+            <div class="placeholder-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 8v4l3 3"/>
+              </svg>
+            </div>
+            <p>Submit vitals to see the predicted risk assessment</p>
+          </div>
+
+          <div class="result-content hidden" id="resultContent">
+            <div class="result-badge" id="resultBadge">Mid Risk</div>
+            <div class="result-score-wrap">
+              <span class="result-score" id="resultScore">2.04</span>
+              <span class="result-score-label">Risk Score (1–3)</span>
+            </div>
+            <div class="risk-bar">
+              <div class="risk-bar-track">
+                <div class="risk-bar-fill" id="riskBarFill"></div>
+                <div class="risk-bar-marker" id="riskBarMarker"></div>
+              </div>
+              <div class="risk-bar-labels">
+                <span>Low</span>
+                <span>Mid</span>
+                <span>High</span>
+              </div>
+            </div>
+            <p class="result-note" id="resultNote"></p>
+            <div class="risk-legend">
+              <div class="legend-item"><span class="dot low"></span> Low Risk (1.0)</div>
+              <div class="legend-item"><span class="dot mid"></span> Mid Risk (2.0)</div>
+              <div class="legend-item"><span class="dot high"></span> High Risk (3.0)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="insights" class="section insights-section">
+      <div class="section-header">
+        <span class="section-tag">Model Performance</span>
+        <h2>Analytics &amp; Insights</h2>
+        <p>Key metrics and feature impact from the Linear Regression model trained on {{ metrics.samples }} records.</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card card">
+          <div class="metric-icon train">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
+          </div>
+          <span class="metric-label">Train R² Score</span>
+          <span class="metric-value">{{ (metrics.train_r2 * 100) | round(1) }}%</span>
+        </div>
+        <div class="metric-card card">
+          <div class="metric-icon test">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <span class="metric-label">Test R² Score</span>
+          <span class="metric-value">{{ (metrics.test_r2 * 100) | round(1) }}%</span>
+        </div>
+        <div class="metric-card card">
+          <div class="metric-icon mse">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          </div>
+          <span class="metric-label">Test MSE</span>
+          <span class="metric-value">{{ metrics.test_mse }}</span>
+        </div>
+        <div class="metric-card card">
+          <div class="metric-icon split">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <span class="metric-label">Train / Test Split</span>
+          <span class="metric-value">70 / 30</span>
+        </div>
+      </div>
+
+      <div class="insights-grid">
+        <div class="card chart-card">
+          <h3>Feature Impact</h3>
+          <p class="card-desc">Linear regression coefficients — higher absolute values indicate stronger influence on risk.</p>
+          <div class="coefficient-chart" id="coefficientChart">
+            {% for item in metrics.coefficients %}
+            <div class="coef-row">
+              <span class="coef-name">{{ item.feature }}</span>
+              <div class="coef-bar-wrap">
+                <div class="coef-bar {% if item.coefficient >= 0 %}positive{% else %}negative{% endif %}"
+                     style="width: {{ (item.coefficient | abs / metrics.coefficients[0].coefficient | abs * 100) | round }}%"></div>
+              </div>
+              <span class="coef-value">{{ item.coefficient }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <h3>Dataset Distribution</h3>
+          <p class="card-desc">Breakdown of risk levels in the training dataset.</p>
+          <div class="distribution-chart">
+            {% for item in metrics.risk_distribution %}
+            <div class="dist-row">
+              <span class="dist-label">{{ item.level }}</span>
+              <div class="dist-bar-wrap">
+                <div class="dist-bar dist-{{ loop.index }}" style="width: {{ item.percentage }}%"></div>
+              </div>
+              <span class="dist-value">{{ item.percentage }}%</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section about-section">
+      <div class="section-header">
+        <span class="section-tag">Project Overview</span>
+        <h2>About This Project</h2>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-card card">
+          <h3>Objective</h3>
+          <ul>
+            <li>Identify healthcare parameters with the highest impact on maternal risk</li>
+            <li>Build an ML model predicting risk from medical vitals</li>
+            <li>Analyze relationships between age, BP, blood sugar, temperature &amp; heart rate</li>
+            <li>Support early maternal risk assessment via IoT monitoring data</li>
+          </ul>
+        </div>
+        <div class="about-card card">
+          <h3>Tech Stack</h3>
+          <div class="tech-tags">
+            <span>Python</span>
+            <span>Pandas</span>
+            <span>NumPy</span>
+            <span>Scikit-learn</span>
+            <span>Linear Regression</span>
+            <span>Flask</span>
+            <span>HTML/CSS/JS</span>
+          </div>
+        </div>
+        <div class="about-card card">
+          <h3>Methodology</h3>
+          <ol>
+            <li>Exploratory data analysis on 1,014 patient records</li>
+            <li>Encoded risk levels (Low=1, Mid=2, High=3)</li>
+            <li>70/30 train-test split with random_state=42</li>
+            <li>Linear Regression with R² evaluation &amp; residual analysis</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="disclaimer card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>
+        </svg>
+        <p>
+          <strong>Disclaimer:</strong> This is an educational data science project for demonstration purposes only.
+          It is not intended for clinical diagnosis or medical decision-making. Always consult qualified healthcare professionals.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Maternal Health Risk Predictor · Built with Linear Regression · Data Science &amp; AI/ML Project</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
