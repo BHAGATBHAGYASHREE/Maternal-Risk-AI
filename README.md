@@ -205,40 +205,8 @@ Predict maternal health risk based on vital parameters.
 
 ## 🌐 Deployment on Vercel
 
-### Prerequisites
-- Vercel account (free tier available)
-- GitHub account with repo connected
-
-### Deployment Steps
-
-1. **Go to Vercel Dashboard**
-   - Visit [vercel.com/new](https://vercel.com/new)
-   - Click "Import Project"
-
-2. **Select Repository**
-   - Choose `Maternal-Risk-AI` from your GitHub repos
-   - Click "Import"
-
-3. **Configure Project**
-   - **Framework Preset**: Select "Other" (for Flask)
-   - **Build Command**: `pip install -r requirements.txt && python train_model.py`
-   - **Install Command**: `pip install -r requirements.txt`
-   - **Output Directory**: `.`
-
-4. **Deploy**
-   - Click "Deploy"
-   - Wait for build to complete
-   - Your app will be live at `https://your-project.vercel.app`
-
-5. **Access Your App**
-   - Open the provided URL
-   - Test predictions through the web interface
-
-### Environment Variables (if needed)
-Add in Vercel Dashboard → Settings → Environment Variables:
-```
-PYTHON_VERSION=3.11
-```
+ **Go to Vercel **
+   - Visit [maternal-risk-ai.vercel.app(maternal-risk-ai.vercel.app
 
 ## 📊 Data Analysis & Visualization
 
